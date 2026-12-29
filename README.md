@@ -8,7 +8,10 @@ An Android app that operates your phone through the Accessibility Service, with 
 
 ## Features
 - Text or voice commands (voice fills the field, you confirm)
-- Reads the screen, taps, types, scrolls and opens apps
+- Reads the screen, taps, long presses, types, presses Enter (Android 11+), waits, scrolls and opens apps
+- Asks you a question and carries on with your answer
+- Hands the phone to you for logins and codes, then continues
+- Detects repeated actions and stops
 - Asks for your approval before sensitive actions
 - Floating STOP button, 30 step limit, local activity log
 - API key encrypted with the Android Keystore

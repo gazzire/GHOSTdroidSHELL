@@ -8,7 +8,10 @@ App Android que opera o celular pelo Serviço de Acessibilidade, com o Claude de
 
 ## O que faz
 - Pedido por texto ou voz (a voz preenche o campo, você confirma)
-- Lê a tela, toca, digita, rola e abre apps
+- Lê a tela, toca, segura, digita, aperta Enter (Android 11+), espera, rola e abre apps
+- Faz uma pergunta e continua com a sua resposta
+- Passa o celular para você em login e códigos, depois segue
+- Percebe ação repetida e para
 - Pede sua aprovação antes de ações sensíveis
 - Botão PARAR flutuante, limite de 30 passos, registro no aparelho
 - Chave da API cifrada pelo Keystore do Android
