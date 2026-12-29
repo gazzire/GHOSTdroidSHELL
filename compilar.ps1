@@ -18,8 +18,9 @@ $bt = $aapt2.DirectoryName
 Remove-Item build -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory build/classes, build/dex, build/teste | Out-Null
 
-javac -d build/teste src/br/ghost/shell/Politica.java teste/PoliticaTeste.java; Ver-Erro
+javac -d build/teste src/br/ghost/shell/Politica.java src/br/ghost/shell/Repeticao.java teste/PoliticaTeste.java teste/RepeticaoTeste.java; Ver-Erro
 java -cp build/teste PoliticaTeste; Ver-Erro
+java -cp build/teste RepeticaoTeste; Ver-Erro
 
 & $aapt2.FullName compile --dir res -o build/res.zip; Ver-Erro
 & $aapt2.FullName link -I $jar.FullName --manifest AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.1 -o build/base.apk build/res.zip; Ver-Erro
