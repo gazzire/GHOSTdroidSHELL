@@ -1,0 +1,36 @@
+# Gera build/GHOSTdroidSHELL.apk sem Gradle. Precisa do JDK 17 e do SDK do Android
+# (platform 34 e build-tools), em ANDROID_HOME ou na pasta ferramentas/.
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+function Ver-Erro { if ($LASTEXITCODE -ne 0) { throw "Falhou (codigo $LASTEXITCODE)" } }
+
+$windows = $env:OS -eq 'Windows_NT'
+$exe = ''; $bat = ''
+if ($windows) { $exe = '.exe'; $bat = '.bat' }
+$sdk = 'ferramentas'
+if ($env:ANDROID_HOME -and -not (Test-Path $sdk)) { $sdk = $env:ANDROID_HOME }
+
+$aapt2 = Get-ChildItem $sdk -Recurse -Filter "aapt2$exe" -ErrorAction SilentlyContinue | Sort-Object FullName | Select-Object -Last 1
+$jar = Get-ChildItem $sdk -Recurse -Filter android.jar -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'android-34' } | Select-Object -First 1
+if (-not $aapt2 -or -not $jar) { throw 'Faltam build-tools e platform android-34 (veja o README).' }
+$bt = $aapt2.DirectoryName
+
+Remove-Item build -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory build/classes, build/dex, build/teste | Out-Null
+
+javac -d build/teste src/br/ghost/shell/Politica.java teste/PoliticaTeste.java; Ver-Erro
+java -cp build/teste PoliticaTeste; Ver-Erro
+
+& $aapt2.FullName compile --dir res -o build/res.zip; Ver-Erro
+& $aapt2.FullName link -I $jar.FullName --manifest AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.1 -o build/base.apk build/res.zip; Ver-Erro
+javac --release 8 -encoding utf8 -classpath $jar.FullName -d build/classes (Get-ChildItem src -Recurse -Filter *.java).FullName; Ver-Erro
+& "$bt/d8$bat" --min-api 28 --lib $jar.FullName --output build/dex (Get-ChildItem build/classes -Recurse -Filter *.class).FullName; Ver-Erro
+jar uf build/base.apk -C build/dex classes.dex; Ver-Erro
+& "$bt/zipalign$exe" -f 4 build/base.apk build/alinhado.apk; Ver-Erro
+
+# Chave de teste local, so para instalar no proprio celular.
+if (-not (Test-Path teste.keystore)) {
+    keytool -genkeypair -keystore teste.keystore -storepass android -keypass android -alias teste -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Teste"; Ver-Erro
+}
+& "$bt/apksigner$bat" sign --ks teste.keystore --ks-pass pass:android --out build/GHOSTdroidSHELL.apk build/alinhado.apk; Ver-Erro
+Write-Host 'Pronto: build/GHOSTdroidSHELL.apk'
