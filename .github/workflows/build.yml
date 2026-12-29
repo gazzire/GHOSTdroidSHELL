@@ -39,4 +39,4 @@ jobs:
           gh release create "build-${{ github.run_number }}" GHOSTdroidSHELL.apk
           --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
           --title "Build ${{ github.run_number }}"
-          --notes "Test build. Not yet tested on a real phone. Uninstall the previous version before installing."
+          --notes "Uninstall the previous version before installing."
