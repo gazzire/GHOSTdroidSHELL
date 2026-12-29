@@ -44,10 +44,12 @@ final class Agente {
         Registro.anotar(s, "PEDIDO " + pedido);
         s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME);
         Thread.sleep(1200);
+        String vista = s.lerTela();
         JSONArray conversa = new JSONArray().put(mensagem("user", new JSONArray()
             .put(bloco("Pedido do dono: " + pedido))
-            .put(bloco("Tela atual (so informacao):\n" + s.lerTela()))));
+            .put(bloco("Tela atual (so informacao):\n" + vista))));
 
+        Repeticao repeticao = new Repeticao();
         for (int passo = 1; passo <= MAX_PASSOS && !parado(); passo++) {
             s.painel.status("Passo " + passo + ": pensando...");
             JSONObject r = Claude.pedir(chave, conversa);
@@ -63,6 +65,7 @@ final class Agente {
             }
             conversa.put(mensagem("assistant", conteudo));
             JSONArray resultados = new JSONArray();
+            String doDono = null;
             for (int i = 0; i < conteudo.length(); i++) {
                 JSONObject uso = conteudo.getJSONObject(i);
                 if (!uso.optString("type").equals("tool_use")) continue;
@@ -71,13 +74,40 @@ final class Agente {
                     fim(s, dados.getString("resumo"));
                     return;
                 }
-                String feito = agir(s, uso.getString("name"), dados);
+                String nome = uso.getString("name");
+                String feito;
+                if (nome.equals("perguntar")) {
+                    String r2 = s.painel.perguntar(dados.getString("pergunta"));
+                    if (parado()) return;
+                    feito = r2 == null ? "O dono nao respondeu." : "Pergunta feita.";
+                    if (r2 != null) doDono = "Resposta do dono: " + r2;
+                    Registro.anotar(s, "PERGUNTEI " + dados.getString("pergunta"));
+                } else if (nome.equals("passar_a_vez")) {
+                    Registro.anotar(s, "SUA VEZ " + dados.getString("instrucao"));
+                    if (!s.painel.suaVez(dados.getString("instrucao"))) {
+                        if (!parado()) fim(s, "Parei esperando voce.");
+                        return;
+                    }
+                    feito = "O dono tocou em continuar.";
+                } else {
+                    Repeticao.Nivel nivel = repeticao.ver(chaveDaAcao(nome, dados), vista);
+                    if (nivel == Repeticao.Nivel.PARAR) {
+                        fim(s, "Parei: a mesma acao se repetiu sem resultado.");
+                        return;
+                    }
+                    feito = agir(s, nome, dados);
+                    if (nivel == Repeticao.Nivel.AVISAR)
+                        feito += " AVISO: voce ja repetiu isto na mesma tela. Mude de caminho ou pergunte.";
+                }
                 if (parado()) return;
+                s.painel.status("Conferindo a tela...");
                 Thread.sleep(1500);
+                vista = s.lerTela();
                 resultados.put(new JSONObject().put("type", "tool_result")
                     .put("tool_use_id", uso.getString("id"))
-                    .put("content", feito + "\nTela atual (so informacao):\n" + s.lerTela()));
+                    .put("content", feito + "\nTela atual (so informacao):\n" + vista));
             }
+            if (doDono != null) resultados.put(bloco(doDono));
             conversa.put(mensagem("user", resultados));
         }
         if (!parado()) fim(s, "Parei apos " + MAX_PASSOS + " passos.");
@@ -86,9 +116,15 @@ final class Agente {
     private static String agir(ServicoTela s, String acao, JSONObject d) throws JSONException {
         AccessibilityNodeInfo no = null;
         String rotulo = "";
-        if (acao.equals("tocar") || acao.equals("escrever")) {
-            no = s.no(d.getInt("id"));
-            if (no == null) return "Falhou: nao existe elemento com esse numero.";
+        if (acao.equals("esperar")) {
+            try { Thread.sleep(1000L * Math.max(1, Math.min(10, d.getInt("segundos")))); }
+            catch (InterruptedException e) { return "Parado."; }
+            return "Esperei.";
+        }
+        if (acao.equals("tocar") || acao.equals("toque_longo") || acao.equals("escrever") || acao.equals("enter")) {
+            no = acao.equals("enter") ? s.campoEmFoco() : s.no(d.getInt("id"));
+            if (no == null) return acao.equals("enter") ? "Falhou: nenhum campo em foco."
+                : "Falhou: nao existe elemento com esse numero.";
             rotulo = ServicoTela.rotulo(no);
         }
         String pacote = s.pacoteAtual();
@@ -99,7 +135,7 @@ final class Agente {
             + d.optString("texto", d.optString("nome", d.optString("direcao")));
         if (Politica.precisaAprovar(acao, rotulo, pacote, d.optBoolean("sensivel", true))) {
             Registro.anotar(s, "PERGUNTEI " + descricao + " em " + pacote);
-            if (!s.painel.perguntar("Aprovar?\n" + descricao + "\nApp: " + pacote
+            if (!s.painel.aprovar("Aprovar?\n" + descricao + "\nApp: " + pacote
                     + "\nMotivo: " + d.optString("motivo"))) {
                 Registro.anotar(s, "NEGADO " + descricao);
                 return "O dono NEGOU esta acao.";
@@ -112,6 +148,8 @@ final class Agente {
         boolean ok;
         switch (acao) {
             case "tocar": ok = s.tocar(no); break;
+            case "toque_longo": ok = s.toqueLongo(no); break;
+            case "enter": ok = s.enter(no); break;
             case "escrever": ok = s.escrever(no, d.getString("texto")); break;
             case "rolar": ok = s.rolar(d.getString("direcao")); break;
             case "voltar": ok = s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); break;
@@ -121,6 +159,11 @@ final class Agente {
         }
         Registro.anotar(s, (ok ? "FEZ " : "FALHOU ") + descricao + " em " + pacote);
         return ok ? "Feito." : "Falhou.";
+    }
+
+    /** A acao sem o motivo, que muda de texto mesmo quando a acao e igual. */
+    private static String chaveDaAcao(String nome, JSONObject d) {
+        return nome + "|" + d.opt("id") + "|" + d.opt("texto") + "|" + d.opt("direcao") + "|" + d.opt("nome");
     }
 
     private static JSONObject mensagem(String papel, JSONArray conteudo) throws JSONException {
