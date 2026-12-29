@@ -22,3 +22,21 @@ jobs:
         with:
           name: GHOSTdroidSHELL-apk
           path: build/GHOSTdroidSHELL.apk
+  release:
+    needs: apk
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GHOSTdroidSHELL-apk
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "build-${{ github.run_number }}" GHOSTdroidSHELL.apk
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
+          --title "Build ${{ github.run_number }}"
+          --notes "Test build. Not yet tested on a real phone. Uninstall the previous version before installing."
