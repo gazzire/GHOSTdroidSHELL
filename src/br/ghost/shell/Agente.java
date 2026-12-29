@@ -13,11 +13,11 @@ final class Agente {
     // Marca propria: esperas interrompidas apagam o aviso de interrupcao da thread.
     private static volatile boolean pararPedido;
 
-    static synchronized void iniciar(ServicoTela s, String chave, String pedido) {
+    static synchronized void iniciar(ServicoTela s, String ia, String chave, String pedido) {
         if (corrida != null && corrida.isAlive()) return;
         pararPedido = false;
         corrida = new Thread(() -> {
-            try { rodar(s, chave, pedido); }
+            try { rodar(s, ia, chave, pedido); }
             catch (Exception e) {
                 if (!parado()) fim(s, "Erro: " + e.getMessage());
             }
@@ -40,8 +40,8 @@ final class Agente {
         s.painel.status(texto);
     }
 
-    private static void rodar(ServicoTela s, String chave, String pedido) throws Exception {
-        Registro.anotar(s, "PEDIDO " + pedido);
+    private static void rodar(ServicoTela s, String ia, String chave, String pedido) throws Exception {
+        Registro.anotar(s, "PEDIDO (" + ia + ") " + pedido);
         s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME);
         Thread.sleep(1200);
         String vista = s.lerTela();
@@ -52,7 +52,8 @@ final class Agente {
         Repeticao repeticao = new Repeticao();
         for (int passo = 1; passo <= MAX_PASSOS && !parado(); passo++) {
             s.painel.status("Passo " + passo + ": pensando...");
-            JSONObject r = Claude.pedir(chave, conversa);
+            JSONObject r = ia.equals(Cofre.GEMINI)
+                ? Gemini.pedir(chave, conversa) : Claude.pedir(chave, conversa);
             if (parado()) return;
             String parou = r.optString("stop_reason");
             JSONArray conteudo = r.getJSONArray("content");
