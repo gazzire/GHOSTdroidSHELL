@@ -1,0 +1,4 @@
+ferramentas/
+build/
+*.apk
+*.keystore
