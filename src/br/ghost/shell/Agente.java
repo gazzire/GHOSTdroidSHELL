@@ -10,9 +10,12 @@ import org.json.JSONObject;
 final class Agente {
     private static final int MAX_PASSOS = 30;
     private static volatile Thread corrida;
+    // Marca propria: esperas interrompidas apagam o aviso de interrupcao da thread.
+    private static volatile boolean pararPedido;
 
     static synchronized void iniciar(ServicoTela s, String chave, String pedido) {
         if (corrida != null && corrida.isAlive()) return;
+        pararPedido = false;
         corrida = new Thread(() -> {
             try { rodar(s, chave, pedido); }
             catch (Exception e) {
@@ -23,13 +26,14 @@ final class Agente {
     }
 
     static void parar() {
+        pararPedido = true;
         Thread t = corrida;
         if (t != null) t.interrupt();
         ServicoTela s = ServicoTela.atual;
         if (s != null && s.painel != null) s.painel.cancelar();
     }
 
-    private static boolean parado() { return Thread.currentThread().isInterrupted(); }
+    private static boolean parado() { return pararPedido; }
 
     private static void fim(ServicoTela s, String texto) {
         Registro.anotar(s, "FIM " + texto);
