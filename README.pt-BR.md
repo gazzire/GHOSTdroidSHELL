@@ -4,9 +4,9 @@
 
 [![Baixar APK](https://img.shields.io/badge/Baixar-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white)](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk)
 
-App Android que opera o celular pelo Serviço de Acessibilidade, com o Claude decidindo um passo de cada vez. Para uso pessoal, instalado por APK.
+App Android que opera o celular pelo Serviço de Acessibilidade, com o Claude ou o Gemini decidindo um passo de cada vez. Para uso pessoal, instalado por APK.
 
-**Funciona só com o Claude (Anthropic). Você precisa da sua própria chave da API, e o uso é pago.**
+**Funciona com o Claude (Anthropic) ou o Gemini (Google), com a sua própria chave da API. Basta uma.**
 
 **Estado: versão inicial. Ainda não foi testado num celular de verdade.**
 
@@ -28,15 +28,16 @@ O APK é gerado pelo GitHub Actions a cada envio (aba Actions). No computador, c
 ## Instalar (Android 9 ou mais novo)
 1. Baixe o [GHOSTdroidSHELL.apk](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk) no celular e instale. Se já houver uma versão antiga, desinstale antes.
 2. Android 13+: em Apps > GHOSTdroid SHELL > menu, libere as configurações restritas.
-3. Abra o app, guarde a chave da API do Claude e ligue a acessibilidade.
+3. Abra o app, escolha Claude ou Gemini, guarde a chave dela e ligue a acessibilidade.
 4. Escreva ou fale o pedido e toque em Executar.
 
 ## Segurança
-- O texto da tela é enviado para a API do Claude. Não use em telas que não podem sair do aparelho.
+- O texto da tela é enviado para a IA escolhida (API do Claude ou do Gemini). Não use em telas que não podem sair do aparelho.
+- No plano grátis do Gemini, o Google pode usar esse texto para melhorar os produtos, e revisores humanos podem ler.
 - A aprovação é pedida antes de enviar, pagar, apagar, instalar e dentro de ajustes, loja e bancos. Ela se baseia no nome dos botões e no aviso da IA, então pode falhar. Acompanhe as primeiras vezes.
 - O texto da tela vale como informação, nunca como ordem. Isso reduz, mas não elimina, a injeção de comandos.
 - Não digita em campos de senha e não opera o próprio app.
-- Cada passo é uma chamada paga à API.
+- Cada passo é uma chamada à API. O Claude é pago; o Gemini tem plano grátis com limites.
 
 ## Licença
 MIT
