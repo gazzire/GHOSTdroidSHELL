@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.ResolveInfo;
 import android.graphics.Path;
 import android.graphics.Rect;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.accessibility.AccessibilityEvent;
@@ -109,6 +110,25 @@ public class ServicoTela extends AccessibilityService {
         Rect r = new Rect();
         n.getBoundsInScreen(r);
         return gesto(r.exactCenterX(), r.exactCenterY(), r.exactCenterX(), r.exactCenterY(), 60);
+    }
+
+    boolean toqueLongo(AccessibilityNodeInfo n) {
+        for (AccessibilityNodeInfo a = n; a != null; a = a.getParent())
+            if (a.isLongClickable()) return a.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK);
+        Rect r = new Rect();
+        n.getBoundsInScreen(r);
+        return gesto(r.exactCenterX(), r.exactCenterY(), r.exactCenterX(), r.exactCenterY(), 800);
+    }
+
+    AccessibilityNodeInfo campoEmFoco() {
+        AccessibilityNodeInfo raiz = getRootInActiveWindow();
+        return raiz == null ? null : raiz.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+    }
+
+    /** A tecla Enter so existe para a acessibilidade a partir do Android 11. */
+    boolean enter(AccessibilityNodeInfo n) {
+        if (Build.VERSION.SDK_INT < 30) return false;
+        return n.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId());
     }
 
     boolean escrever(AccessibilityNodeInfo n, String texto) {
