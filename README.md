@@ -1,3 +1,35 @@
 # GHOSTdroid SHELL
 
-Android app that operates your phone through Accessibility, with Claude and your approval. Under construction.
+[Ler em Português](README.pt-BR.md)
+
+An Android app that operates your phone through the Accessibility Service, with Claude deciding one step at a time. For personal use, installed from an APK.
+
+**Status: early version. It has not been tested on a real phone yet.**
+
+## Features
+- Text or voice commands (voice fills the field, you confirm)
+- Reads the screen, taps, types, scrolls and opens apps
+- Asks for your approval before sensitive actions
+- Floating STOP button, 30 step limit, local activity log
+- API key encrypted with the Android Keystore
+
+## Build
+The APK is built by GitHub Actions on every push (see the Actions tab). On your computer, with JDK 17 and the Android SDK (platform 34 and build-tools):
+
+    powershell -ExecutionPolicy Bypass -File compilar.ps1
+
+## Install (Android 9 or newer)
+1. Install `GHOSTdroidSHELL.apk`.
+2. Android 13+: in Apps > GHOSTdroid SHELL > menu, allow restricted settings.
+3. Open the app, save your Claude API key and turn on the accessibility service.
+4. Type or say what you want and tap Executar. The interface is in Portuguese.
+
+## Safety
+- The screen text is sent to the Claude API. Do not use it on screens that must not leave your phone.
+- Approval is asked before sending, paying, deleting, installing, and inside settings, store and banking apps. It relies on button names and on the model's own flag, so it can miss. Watch the first runs.
+- Text on screen is treated as information, never as an order. This reduces prompt injection but does not rule it out.
+- It does not type into password fields and does not operate its own app.
+- Each step is a paid API call.
+
+## License
+MIT
