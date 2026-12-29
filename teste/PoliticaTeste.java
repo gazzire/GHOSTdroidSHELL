@@ -22,7 +22,12 @@ public class PoliticaTeste {
         ver(false, "tocar", "Postagens salvas", "app.qualquer", false);
         ver(false, "escrever", "Mensagem", "com.whatsapp", false);
         ver(false, "rolar", "", "com.android.settings", false);
-        System.out.println(falhas == 0 ? "Politica: 11 testes OK" : falhas + " falha(s)");
+        ver(true, "toque_longo", "Apagar", "app.qualquer", false);
+        ver(true, "enter", "Mensagem", "com.whatsapp", false);
+        ver(true, "enter", "", "app.qualquer", false);
+        ver(false, "enter", "Pesquisar no YouTube", "com.google.android.youtube", false);
+        ver(false, "esperar", "", "com.android.settings", false);
+        System.out.println(falhas == 0 ? "Politica: 16 testes OK" : falhas + " falha(s)");
         System.exit(falhas);
     }
 }

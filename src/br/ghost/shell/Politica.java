@@ -11,6 +11,8 @@ public final class Politica {
         + "|desinstalar|publicar|postar|post|compartilhar|share|assinar|aceitar|concordo|permitir|allow"
         + "|autorizar|ligar|call|bloquear|sair|logout|ok|sim|continuar)\\b");
 
+    private static final Pattern BUSCA = Pattern.compile("pesquis|busc|procur|search|url|endereco");
+
     private static final String[] PACOTES = {
         "com.android.settings", "permissioncontroller", "packageinstaller", "com.android.vending",
         "bank", "banco", "nubank", "itau", "bradesco", "santander", "caixa", "picpay", "mercadopago"
@@ -24,7 +26,10 @@ public final class Politica {
     /** true quando a acao so pode acontecer depois do OK do dono. */
     public static boolean precisaAprovar(String acao, String rotulo, String pacote, boolean iaDisseSensivel) {
         if (iaDisseSensivel) return true;
-        if (!acao.equals("tocar") && !acao.equals("escrever")) return false;
+        boolean toque = acao.equals("tocar") || acao.equals("toque_longo");
+        // Enter pode enviar mensagem: so passa direto em campo de busca ou endereco.
+        if (acao.equals("enter") && !BUSCA.matcher(simples(rotulo)).find()) return true;
+        if (!toque && !acao.equals("escrever") && !acao.equals("enter")) return false;
         String p = simples(pacote);
         for (String alvo : PACOTES) if (p.contains(alvo)) return true;
         if (acao.equals("escrever")) return false;
