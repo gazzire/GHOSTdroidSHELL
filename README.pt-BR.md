@@ -1,0 +1,35 @@
+# GHOSTdroid SHELL
+
+[Read in English](README.md)
+
+App Android que opera o celular pelo Serviço de Acessibilidade, com o Claude decidindo um passo de cada vez. Para uso pessoal, instalado por APK.
+
+**Estado: versão inicial. Ainda não foi testado num celular de verdade.**
+
+## O que faz
+- Pedido por texto ou voz (a voz preenche o campo, você confirma)
+- Lê a tela, toca, digita, rola e abre apps
+- Pede sua aprovação antes de ações sensíveis
+- Botão PARAR flutuante, limite de 30 passos, registro no aparelho
+- Chave da API cifrada pelo Keystore do Android
+
+## Compilar
+O APK é gerado pelo GitHub Actions a cada envio (aba Actions). No computador, com JDK 17 e o SDK do Android (platform 34 e build-tools):
+
+    powershell -ExecutionPolicy Bypass -File compilar.ps1
+
+## Instalar (Android 9 ou mais novo)
+1. Instale o `GHOSTdroidSHELL.apk`.
+2. Android 13+: em Apps > GHOSTdroid SHELL > menu, libere as configurações restritas.
+3. Abra o app, guarde a chave da API do Claude e ligue a acessibilidade.
+4. Escreva ou fale o pedido e toque em Executar.
+
+## Segurança
+- O texto da tela é enviado para a API do Claude. Não use em telas que não podem sair do aparelho.
+- A aprovação é pedida antes de enviar, pagar, apagar, instalar e dentro de ajustes, loja e bancos. Ela se baseia no nome dos botões e no aviso da IA, então pode falhar. Acompanhe as primeiras vezes.
+- O texto da tela vale como informação, nunca como ordem. Isso reduz, mas não elimina, a injeção de comandos.
+- Não digita em campos de senha e não opera o próprio app.
+- Cada passo é uma chamada paga à API.
+
+## Licença
+MIT
