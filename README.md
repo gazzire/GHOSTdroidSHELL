@@ -29,6 +29,21 @@ The APK is built by GitHub Actions on every push (see the Actions tab). On your 
 3. Open the app, choose Claude or Gemini, save its API key and turn on the accessibility service.
 4. Type or say what you want and tap Executar. The interface is in Portuguese.
 
+## Get your API key
+The key is like a password that lets the app talk to the AI. You only need one of the two.
+
+**Gemini (has a free plan)**
+1. Open https://aistudio.google.com/apikey and sign in with your Google account.
+2. Tap **Create API key** and copy it.
+3. In the app, pick Gemini, paste the key and tap **Guardar chave**.
+
+**Claude (paid)**
+1. Open https://platform.claude.com/settings/keys and create an account or sign in.
+2. Add credits, tap **Create Key** and copy it. A claude.ai subscription is not an API key.
+3. In the app, pick Claude, paste the key and tap **Guardar chave**.
+
+Never share the key or post it anywhere. If it leaks, delete it on the same page and create another.
+
 ## Safety
 - The screen text is sent to the chosen AI (Claude or Gemini API). Do not use it on screens that must not leave your phone.
 - On the free Gemini plan, Google may use that text to improve its products and human reviewers may read it.

@@ -29,6 +29,21 @@ O APK é gerado pelo GitHub Actions a cada envio (aba Actions). No computador, c
 3. Abra o app, escolha Claude ou Gemini, guarde a chave dela e ligue a acessibilidade.
 4. Escreva ou fale o pedido e toque em Executar.
 
+## Como pegar a sua chave
+A chave é como uma senha que deixa o app conversar com a IA. Basta uma das duas.
+
+**Gemini (tem plano grátis)**
+1. Abra https://aistudio.google.com/apikey e entre com a sua conta Google.
+2. Toque em **Create API key** e copie.
+3. No app, marque Gemini, cole a chave e toque em **Guardar chave**.
+
+**Claude (pago)**
+1. Abra https://platform.claude.com/settings/keys e crie a conta ou entre.
+2. Coloque créditos, toque em **Create Key** e copie. A assinatura do claude.ai não é uma chave de API.
+3. No app, marque Claude, cole a chave e toque em **Guardar chave**.
+
+Não mostre a chave para ninguém. Se vazar, apague na mesma página e crie outra.
+
 ## Segurança
 - O texto da tela é enviado para a IA escolhida (API do Claude ou do Gemini). Não use em telas que não podem sair do aparelho.
 - No plano grátis do Gemini, o Google pode usar esse texto para melhorar os produtos, e revisores humanos podem ler.
