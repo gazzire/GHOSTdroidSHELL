@@ -10,6 +10,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,7 +20,7 @@ import java.util.ArrayList;
 /** Tela unica: chave, pedido (texto ou voz), executar, parar e registro. */
 public class MainActivity extends Activity {
     private EditText chave, pedido;
-    private TextView registro;
+    private TextView registro, alerta;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -27,9 +29,23 @@ public class MainActivity extends Activity {
         l.setPadding(32, 32, 32, 32);
         l.setFitsSystemWindows(true);
 
-        chave = campo(l, "Chave da API do Claude");
+        RadioGroup ias = new RadioGroup(this);
+        ias.setOrientation(RadioGroup.HORIZONTAL);
+        RadioButton claude = opcao(ias, "Claude"), gemini = opcao(ias, "Gemini");
+        l.addView(ias);
+        chave = campo(l, "");
         chave.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         botao(l, "Guardar chave", v -> guardar());
+        alerta = new TextView(this);
+        alerta.setText("No plano gratis do Gemini, o Google pode usar e ler o texto das telas. "
+            + "Nao use em telas com dados pessoais.");
+        l.addView(alerta);
+        ias.setOnCheckedChangeListener((g, id) -> {
+            Cofre.escolher(this, id == gemini.getId() ? Cofre.GEMINI : Cofre.CLAUDE);
+            mostrarIa();
+        });
+        ias.check(Cofre.escolhida(this).equals(Cofre.GEMINI) ? gemini.getId() : claude.getId());
+        mostrarIa();
         botao(l, "Ligar acessibilidade", v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         pedido = campo(l, "O que devo fazer?");
         botao(l, "Falar", v -> ouvir());
@@ -47,6 +63,21 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         registro.setText(Registro.ler(this));
+    }
+
+    private RadioButton opcao(RadioGroup g, String nome) {
+        RadioButton r = new RadioButton(this);
+        r.setId(View.generateViewId());
+        r.setText(nome);
+        g.addView(r);
+        return r;
+    }
+
+    private void mostrarIa() {
+        boolean gemini = Cofre.escolhida(this).equals(Cofre.GEMINI);
+        chave.setText("");
+        chave.setHint("Chave da API do " + (gemini ? "Gemini" : "Claude"));
+        alerta.setVisibility(gemini ? View.VISIBLE : View.GONE);
     }
 
     private EditText campo(LinearLayout l, String dica) {
@@ -67,7 +98,7 @@ public class MainActivity extends Activity {
 
     private void guardar() {
         try {
-            Cofre.guardar(this, chave.getText().toString().trim());
+            Cofre.guardar(this, Cofre.escolhida(this), chave.getText().toString().trim());
             chave.setText("");
             aviso("Chave guardada");
         } catch (Exception e) {
@@ -91,9 +122,9 @@ public class MainActivity extends Activity {
     }
 
     private void executar() {
-        String k = Cofre.ler(this), p = pedido.getText().toString().trim();
+        String ia = Cofre.escolhida(this), k = Cofre.ler(this, ia), p = pedido.getText().toString().trim();
         if (k.isEmpty()) aviso("Guarde a chave da API primeiro");
         else if (ServicoTela.atual == null) aviso("Ligue a acessibilidade do GHOSTdroid SHELL");
-        else if (!p.isEmpty()) Agente.iniciar(ServicoTela.atual, k, p);
+        else if (!p.isEmpty()) Agente.iniciar(ServicoTela.atual, ia, k, p);
     }
 }
