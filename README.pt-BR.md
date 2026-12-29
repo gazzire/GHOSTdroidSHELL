@@ -8,8 +8,6 @@ App Android que opera o celular pelo Serviço de Acessibilidade, com o Claude ou
 
 **Funciona com o Claude (Anthropic) ou o Gemini (Google), com a sua própria chave da API. Basta uma.**
 
-**Estado: versão inicial. Ainda não foi testado num celular de verdade.**
-
 ## O que faz
 - Pedido por texto ou voz (a voz preenche o campo, você confirma)
 - Lê a tela, toca, segura, digita, aperta Enter (Android 11+), espera, rola e abre apps

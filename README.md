@@ -8,8 +8,6 @@ An Android app that operates your phone through the Accessibility Service, with 
 
 **Works with Claude (Anthropic) or Gemini (Google), using your own API key. You only need one.**
 
-**Status: early version. It has not been tested on a real phone yet.**
-
 ## Features
 - Text or voice commands (voice fills the field, you confirm)
 - Reads the screen, taps, long presses, types, presses Enter (Android 11+), waits, scrolls and opens apps
