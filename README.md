@@ -6,6 +6,8 @@
 
 An Android app that operates your phone through the Accessibility Service, with Claude deciding one step at a time. For personal use, installed from an APK.
 
+**Works only with Claude (Anthropic). You need your own API key, and use is paid.**
+
 **Status: early version. It has not been tested on a real phone yet.**
 
 ## Features
