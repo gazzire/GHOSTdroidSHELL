@@ -2,6 +2,8 @@
 
 [Read in English](README.md)
 
+[![Baixar APK](https://img.shields.io/badge/Baixar-APK-2ea44f?style=for-the-badge&logo=android&logoColor=white)](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk)
+
 App Android que opera o celular pelo Serviço de Acessibilidade, com o Claude decidindo um passo de cada vez. Para uso pessoal, instalado por APK.
 
 **Estado: versão inicial. Ainda não foi testado num celular de verdade.**
@@ -22,7 +24,7 @@ O APK é gerado pelo GitHub Actions a cada envio (aba Actions). No computador, c
     powershell -ExecutionPolicy Bypass -File compilar.ps1
 
 ## Instalar (Android 9 ou mais novo)
-1. Instale o `GHOSTdroidSHELL.apk`.
+1. Baixe o [GHOSTdroidSHELL.apk](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk) no celular e instale. Se já houver uma versão antiga, desinstale antes.
 2. Android 13+: em Apps > GHOSTdroid SHELL > menu, libere as configurações restritas.
 3. Abra o app, guarde a chave da API do Claude e ligue a acessibilidade.
 4. Escreva ou fale o pedido e toque em Executar.
