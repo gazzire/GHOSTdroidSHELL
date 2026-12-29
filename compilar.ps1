@@ -21,6 +21,8 @@ New-Item -ItemType Directory build/classes, build/dex, build/teste | Out-Null
 javac -d build/teste src/br/ghost/shell/Politica.java src/br/ghost/shell/Repeticao.java teste/PoliticaTeste.java teste/RepeticaoTeste.java; Ver-Erro
 java -cp build/teste PoliticaTeste; Ver-Erro
 java -cp build/teste RepeticaoTeste; Ver-Erro
+javac -encoding utf8 -d build/gemini src/br/ghost/shell/TradutorGemini.java teste/TradutorGeminiTeste.java (Get-ChildItem teste/stub -Recurse -Filter *.java).FullName; Ver-Erro
+java -cp build/gemini TradutorGeminiTeste; Ver-Erro
 
 & $aapt2.FullName compile --dir res -o build/res.zip; Ver-Erro
 & $aapt2.FullName link -I $jar.FullName --manifest AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.1 -o build/base.apk build/res.zip; Ver-Erro
