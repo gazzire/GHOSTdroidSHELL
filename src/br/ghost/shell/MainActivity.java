@@ -2,6 +2,7 @@ package br.ghost.shell;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 /** Tela unica: chave, pedido (texto ou voz), executar, parar e registro. */
 public class MainActivity extends Activity {
     private EditText chave, pedido;
-    private TextView registro, alerta;
+    private TextView registro, alerta, ajuda;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -33,6 +34,9 @@ public class MainActivity extends Activity {
         ias.setOrientation(RadioGroup.HORIZONTAL);
         RadioButton claude = opcao(ias, "Claude"), gemini = opcao(ias, "Gemini");
         l.addView(ias);
+        ajuda = new TextView(this);
+        l.addView(ajuda);
+        botao(l, "Pegar minha chave", v -> abrirPaginaDaChave());
         chave = campo(l, "");
         chave.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         botao(l, "Guardar chave", v -> guardar());
@@ -78,6 +82,18 @@ public class MainActivity extends Activity {
         chave.setText("");
         chave.setHint("Chave da API do " + (gemini ? "Gemini" : "Claude"));
         alerta.setVisibility(gemini ? View.VISIBLE : View.GONE);
+        ajuda.setText("A chave e como uma senha que deixa o app falar com a IA.\n"
+            + "1. Toque em Pegar minha chave e entre na sua conta.\n"
+            + (gemini ? "2. Toque em Create API key e copie (tem plano gratis).\n"
+                      : "2. Coloque creditos, toque em Create Key e copie (e pago).\n")
+            + "3. Volte, cole no campo abaixo e toque em Guardar chave.");
+    }
+
+    private void abrirPaginaDaChave() {
+        String url = Cofre.escolhida(this).equals(Cofre.GEMINI)
+            ? "https://aistudio.google.com/apikey" : "https://platform.claude.com/settings/keys";
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception e) { aviso("Abra no navegador: " + url); }
     }
 
     private EditText campo(LinearLayout l, String dica) {
