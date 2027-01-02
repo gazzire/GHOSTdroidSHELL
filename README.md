@@ -1,3 +1,5 @@
+![GHOSTdroidSHELL](capa-ghost-forte.gif)
+
 # GHOSTdroid SHELL
 
 [Ler em Português](README.pt-BR.md)
