@@ -24,8 +24,11 @@ java -cp build/teste RepeticaoTeste; Ver-Erro
 javac -encoding utf8 -d build/gemini src/br/ghost/shell/TradutorGemini.java teste/TradutorGeminiTeste.java (Get-ChildItem teste/stub -Recurse -Filter *.java).FullName; Ver-Erro
 java -cp build/gemini TradutorGeminiTeste; Ver-Erro
 
+# Numero da versao: o da compilacao no GitHub, para o Android aceitar como atualizacao.
+$numero = 1
+if ($env:GITHUB_RUN_NUMBER) { $numero = $env:GITHUB_RUN_NUMBER }
 & $aapt2.FullName compile --dir res -o build/res.zip; Ver-Erro
-& $aapt2.FullName link -I $jar.FullName --manifest AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.1 -o build/base.apk build/res.zip; Ver-Erro
+& $aapt2.FullName link -I $jar.FullName --manifest AndroidManifest.xml --min-sdk-version 28 --target-sdk-version 34 --version-code $numero --version-name "0.1.$numero" -o build/base.apk build/res.zip; Ver-Erro
 javac --release 8 -encoding utf8 -classpath $jar.FullName -d build/classes (Get-ChildItem src -Recurse -Filter *.java).FullName; Ver-Erro
 & "$bt/d8$bat" --min-api 28 --lib $jar.FullName --output build/dex (Get-ChildItem build/classes -Recurse -Filter *.class).FullName; Ver-Erro
 jar uf build/base.apk -C build/dex classes.dex; Ver-Erro

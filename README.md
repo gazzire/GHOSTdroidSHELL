@@ -23,6 +23,8 @@ The APK is built by GitHub Actions on every push (see the Actions tab). On your 
 
     powershell -ExecutionPolicy Bypass -File compilar.ps1
 
+Each build on GitHub gets a higher version number.
+
 ## Install (Android 9 or newer)
 1. Download [GHOSTdroidSHELL.apk](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk) on the phone and install it. If an older version is installed, uninstall it first.
 2. Android 13+: in Apps > GHOSTdroid SHELL > menu, allow restricted settings.
