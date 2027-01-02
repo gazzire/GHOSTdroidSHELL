@@ -23,6 +23,8 @@ O APK é gerado pelo GitHub Actions a cada envio (aba Actions). No computador, c
 
     powershell -ExecutionPolicy Bypass -File compilar.ps1
 
+Cada compilação no GitHub sai com um número de versão maior.
+
 ## Instalar (Android 9 ou mais novo)
 1. Baixe o [GHOSTdroidSHELL.apk](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk) no celular e instale. Se já houver uma versão antiga, desinstale antes.
 2. Android 13+: em Apps > GHOSTdroid SHELL > menu, libere as configurações restritas.
