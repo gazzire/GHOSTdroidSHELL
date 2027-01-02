@@ -1,4 +1,4 @@
-![GHOSTdroidSHELL](capa-ghost-forte.gif)
+![GHOSTdroidSHELL](capa-ghost-grande.gif)
 
 # GHOSTdroid SHELL
 
