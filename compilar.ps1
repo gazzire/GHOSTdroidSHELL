@@ -34,9 +34,29 @@ javac --release 8 -encoding utf8 -classpath $jar.FullName -d build/classes (Get-
 jar uf build/base.apk -C build/dex classes.dex; Ver-Erro
 & "$bt/zipalign$exe" -f 4 build/base.apk build/alinhado.apk; Ver-Erro
 
-# Chave de teste local, so para instalar no proprio celular.
-if (-not (Test-Path teste.keystore)) {
-    keytool -genkeypair -keystore teste.keystore -storepass android -keypass android -alias teste -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Teste"; Ver-Erro
+# Chave: a fixa (segredos do GitHub ou pasta do usuario). Sem ela, uma de teste.
+# A chave fixa nunca fica no repositorio.
+$chave = 'teste.keystore'
+$fixa = 'nao'
+$pasta = Join-Path $HOME 'chaves/ghostdroid'
+if ($env:CHAVE_BASE64 -and $env:CHAVE_SENHA) {
+    $chave = 'build/fixa.keystore'
+    [IO.File]::WriteAllBytes((Join-Path $PSScriptRoot $chave), [Convert]::FromBase64String($env:CHAVE_BASE64.Trim()))
+    $env:SENHA_APK = $env:CHAVE_SENHA.Trim()
+    $fixa = 'sim'
+} elseif (Test-Path "$pasta/release.keystore") {
+    $chave = "$pasta/release.keystore"
+    $env:SENHA_APK = (Get-Content "$pasta/senha.txt" -Raw).Trim()
+    $fixa = 'sim'
+} else {
+    $env:SENHA_APK = 'android'
+    if (-not (Test-Path $chave)) {
+        keytool -genkeypair -keystore $chave -storepass android -keypass android -alias teste -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Teste"; Ver-Erro
+    }
 }
-& "$bt/apksigner$bat" sign --ks teste.keystore --ks-pass pass:android --out build/GHOSTdroidSHELL.apk build/alinhado.apk; Ver-Erro
-Write-Host 'Pronto: build/GHOSTdroidSHELL.apk'
+& "$bt/apksigner$bat" sign --ks $chave --ks-pass env:SENHA_APK --out build/GHOSTdroidSHELL.apk build/alinhado.apk; Ver-Erro
+Remove-Item build/fixa.keystore -ErrorAction SilentlyContinue
+$env:SENHA_APK = $null
+& "$bt/apksigner$bat" verify --print-certs build/GHOSTdroidSHELL.apk; Ver-Erro
+if ($env:GITHUB_OUTPUT) { Add-Content $env:GITHUB_OUTPUT "fixa=$fixa" }
+Write-Host "Pronto: build/GHOSTdroidSHELL.apk (chave fixa: $fixa)"

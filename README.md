@@ -25,8 +25,11 @@ The APK is built by GitHub Actions on every push (see the Actions tab). On your 
 
 Each build on GitHub gets a higher version number.
 
+## Signing
+The APK is signed with a fixed key that is not in the repository. In your own copy, add the secrets `CHAVE_BASE64` (keystore in base64, alias of your choice) and `CHAVE_SENHA` (its password) under Settings > Secrets and variables > Actions. Without them the build uses a temporary test key.
+
 ## Install (Android 9 or newer)
-1. Download [GHOSTdroidSHELL.apk](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk) on the phone and install it. If an older version is installed, uninstall it first.
+1. Download [GHOSTdroidSHELL.apk](https://github.com/gazzire/GHOSTdroidSHELL/releases/latest/download/GHOSTdroidSHELL.apk) on the phone and install it. A new version installs over the old one. If yours was signed with a temporary key, uninstall it once.
 2. Android 13+: in Apps > GHOSTdroid SHELL > menu, allow restricted settings.
 3. Open the app, choose Claude or Gemini, save its API key and turn on the accessibility service.
 4. Type or say what you want and tap Executar. The interface is in Portuguese.

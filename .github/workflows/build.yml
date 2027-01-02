@@ -9,6 +9,8 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    outputs:
+      fixa: ${{ steps.build.outputs.fixa }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -16,7 +18,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Test and build
+        id: build
         shell: pwsh
+        env:
+          CHAVE_BASE64: ${{ github.event_name != 'pull_request' && secrets.CHAVE_BASE64 || '' }}
+          CHAVE_SENHA: ${{ github.event_name != 'pull_request' && secrets.CHAVE_SENHA || '' }}
         run: ./compilar.ps1
       - uses: actions/upload-artifact@v4
         with:
@@ -35,8 +41,9 @@ jobs:
       - name: Publish APK
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ needs.apk.outputs.fixa == 'sim' && 'Installs over the previous version. If yours was signed with a temporary key, uninstall it once.' || 'Uninstall the previous version before installing.' }}
         run: >
           gh release create "build-${{ github.run_number }}" GHOSTdroidSHELL.apk
           --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest
           --title "Build ${{ github.run_number }}"
-          --notes "Uninstall the previous version before installing."
+          --notes "$NOTES"
